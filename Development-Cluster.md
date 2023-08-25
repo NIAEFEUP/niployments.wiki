@@ -13,6 +13,10 @@ You can SSH to each node in the cluster, including the router, doing `vagrant ss
 
 In order to delete the cluster you can run `vagrant destroy -f`. 
 
+## Changing development cluster configuration
+
+If you wish to change the default development cluster configuration, you must copy the `dev-cluster.yaml` into `local-dev-cluster.yaml` and make your changes there. 
+
 ## Network cluster topology 
 Vagrant requires that eth0 on the guest VM is configured for NAT for SSH (it uses ssh, for provisioning and ease of access to the VM itself).
 
