@@ -12,3 +12,4 @@ We need to adapt this file for the OS we are using, we do this by altering:
 Additionally, we may need to give some boot commands to finish the OS installation with:
 - boot_command
 - boot_wait
+Then we can use the command: `packer build packer.pkr.hcl`, to build our packer image with the **packer** configuration file.
