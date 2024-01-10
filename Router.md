@@ -16,6 +16,8 @@ A VRRP router has one of three states:
 
 To configure the `FAULT` in `keepalived`, you need to use an external script and if it exits with an exit code of `1` the router will enter into the `FAULT` state. This external script can be run periodically by `keepalived`.
 
+You can read the RFC further to get an in-depth feel about VRRP: [RFC2338](https://datatracker.ietf.org/doc/html/rfc2338#section-8)
+
 
 
  
