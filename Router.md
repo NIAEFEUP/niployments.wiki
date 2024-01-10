@@ -1,3 +1,1 @@
-# Router
-
 ## Network Architecture
