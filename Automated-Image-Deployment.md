@@ -22,8 +22,8 @@ The following script installs Harbor using Helm charts and Keel with a Kubernete
 - password: password
 
 ```bash
-chmod +x deploy.sh
-./deploy.sh
+chmod +x deploy-dev.sh
+./deploy-dev.sh
 ```
 
 ## Create a deployment with Keel annotations for deployment configuration
