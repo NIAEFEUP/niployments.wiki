@@ -37,8 +37,8 @@ All development and customization to the development cluster is done on the **Va
 
 ## Kind development cluster
 
-## Create the cluster using the config file provided
-This config file allows the kubelet (running containerd) inside the containerised kind nodes to pull from registries with unverified TLS certificates. Check out more in this [StackOverflow post](https://stackoverflow.com/a/65116333).
+### Create the cluster using the config file provided
+This [config file](https://github.com/NIAEFEUP/niployments-revamp/tree/main/dev/test-cluster.kind.yaml) allows the kubelet (running containerd) inside the containerised kind nodes to pull from registries with unverified TLS certificates. Check out more in this [StackOverflow post](https://stackoverflow.com/a/65116333).
 
 ```bash
 kind create cluster --config dev/test-cluster.kind.yaml.kind.yaml
