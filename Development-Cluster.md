@@ -1,8 +1,14 @@
 # Development Cluster
+We use two types of development clusters, the `Digital Twin Development Cluster` and the `Kind cluster`. 
 
+One of the cluster types uses **Vagrant** virtual machines to instantiate all the machines and test OS images and networking configurations.We call it the `Digital twin developer cluster` as it copies the actual physical setup of the cluster.
+
+The second type, the `Kind cluster` implements a ready-to-go Kubernetes (K8s) cluster to test deployments and K8s-only configs.
+
+## Digital twin development cluster
 The Development Cluster is a way to ease the development and test NIployments-revamp effectvely. It uses **Vagrant** to standardize the deployment of VMs across platforms and providers.
 
-## How to run the cluster
+### How to run the cluster
 
 1. Install [Vagrant](https://developer.hashicorp.com/vagrant/downloads)
 2. Install a virtualization provider. You can use [Virtualbox](https://www.virtualbox.org/) (Windows/Linux/macOS) or libvirt (Linux only, but more performant than Virtualbox).
@@ -17,13 +23,56 @@ In order to delete the cluster you can run `vagrant destroy -f`.
 
 If you wish to change the default development cluster configuration, you must copy the `dev-cluster.yaml` into `local-dev-cluster.yaml` and make your changes there. 
 
-## Network cluster topology 
-Vagrant requires that eth0 on the guest VM is configured for NAT for SSH (it uses ssh, for provisioning and ease of access to the VM itself).
+### Network cluster topology 
+Vagrant requires that eth0 on the guest VM is configured for NAT for SSH (it uses SSH, for provisioning and ease of access to the VM itself).
 
 ![network-dev-topology drawio](https://github.com/NIAEFEUP/niployments-revamp/assets/24589619/aabd0589-0142-49a2-bcf7-0ee452f0ef8e)
 
-Right now, the router runs on _Debian 10_ and the nodes runs on _Ubuntu 22.04_ (but temporarily until we decide a suitable OS for the cluster) 
+Right now, the router runs on _Debian 10_, and the nodes run on _Ubuntu 22.04_ (but temporarily until we decide a suitable OS for the cluster) 
 
-## Development
+### Development
 
 All development and customization to the development cluster is done on the **Vagrantfile** in **Ruby**
+
+
+## Kind development cluster
+
+## Create the cluster using the config file provided
+This config file allows the kubelet (running containerd) inside the containerised kind nodes to pull from registries with unverified TLS certificates. Check out more in this [StackOverflow post](https://stackoverflow.com/a/65116333).
+
+```bash
+kind create cluster --config dev/test-cluster.kind.yaml.kind.yaml
+```
+
+### Instal MetalLB
+Despite not being used in the actual cluster, we use MetalLB to ease the networking config when using the Kind development cluster, making services accessible to the local machine and the container nodes running the K8s nodes. 
+
+> [!IMPORTANT]
+> Be sure to replace the xxx's in the template, check [this page](https://kind.sigs.k8s.io/docs/user/loadbalancer/#setup-address-pool-used-by-loadbalancers) to get the correct subnet addresses.
+
+```bash
+kubectl apply -f https://github.com/metallb/metallb/raw/main/config/manifests/metallb-native.yaml
+
+kubectl wait --namespace metallb-system \
+                --for=condition=ready pod \
+                --selector=app=metallb \
+                --timeout=90s
+
+echo "\
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: example
+  namespace: metallb-system
+spec:
+  addresses:
+  - 172.xxx.255.200-172.xxx.255.250
+---
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  name: empty
+  namespace: metallb-system" | \
+kubectl apply -f -
+```
+And from here, you should be ready to go and install your services.
