@@ -53,7 +53,7 @@ Add a webhook for artefact push events in the project with your image. Use the F
 
 > http://keel.keel.svc.cluster.local:9300/v1/webhooks/harbor
 
-![Harbor webhook page](./docs-resources/harbor-webhook.png)
+![Harbor webhook page](./images/harbor-webhook.png)
 
 ## Watch it all from the Keel dashboard
 The Keel dashboard shows all the images it tracks and allows some on-the-fly modifications to update policies.
@@ -64,4 +64,4 @@ Run the following and watch the container version in the deployment change with 
 docker push 172.xxx.255.200:443/library/alpine:3.16.4 # You can do it again with the 3.16.5 tag
 kubectl describe deployemnt alpine # Check the iamge tag
 ```
-![Keel dashboard](./docs-resources/keel-dashboard.png)
+![Keel dashboard](./images/keel-dashboard.png)
