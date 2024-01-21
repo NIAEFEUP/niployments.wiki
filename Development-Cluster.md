@@ -41,7 +41,7 @@ All development and customization to the development cluster is done on the **Va
 This [config file](https://github.com/NIAEFEUP/niployments-revamp/tree/main/dev/test-cluster.kind.yaml) allows the kubelet (running containerd) inside the containerised kind nodes to pull from registries with unverified TLS certificates. Check out more in this [StackOverflow post](https://stackoverflow.com/a/65116333).
 
 ```bash
-kind create cluster --config dev/test-cluster.kind.yaml.kind.yaml
+kind create cluster --config dev/test-cluster.kind.yaml
 ```
 
 ### Instal MetalLB
