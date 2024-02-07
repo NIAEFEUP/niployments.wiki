@@ -37,18 +37,27 @@ All development and customization to the development cluster is done on the **Va
 
 ## Kind development cluster
 
+### Create a docker network for your cluster
+Despite `kind` creating a network automatically, we create the network used by the cluster manually so we can control the IP's of the services running on the cluster. 
+
+To do so run:
+```bash
+docker network create kind \
+  --subnet=172.28.0.0/16 \
+  --gateway 172.28.0.1 \
+  --opt "com.docker.network.bridge.enable_ip_masquerade"="true" \
+  --opt "com.docker.network.driver.mtu"="1500"
+```
+
 ### Create the cluster using the config file provided
-This [config file](https://github.com/NIAEFEUP/niployments-revamp/tree/main/dev/test-cluster.kind.yaml) allows the kubelet (running containerd) inside the containerised kind nodes to pull from registries with unverified TLS certificates. Check out more in this [StackOverflow post](https://stackoverflow.com/a/65116333).
+This [config file](https://github.com/NIAEFEUP/niployments-revamp/tree/main/dev/test-cluster.kind.yaml) allows the kubelet (running containerd) inside the containerised kind nodes to pull from registries with unverified `TLS` certificates. Check out more in this [StackOverflow post](https://stackoverflow.com/a/65116333).
 
 ```bash
 kind create cluster --config dev/test-cluster.kind.yaml
 ```
 
 ### Instal MetalLB
-Despite not being used in the actual cluster, we use MetalLB to ease the networking config when using the Kind development cluster, making services accessible to the local machine and the container nodes running the K8s nodes. 
-
-> [!IMPORTANT]
-> Be sure to replace the xxx's in the template, check [this page](https://kind.sigs.k8s.io/docs/user/loadbalancer/#setup-address-pool-used-by-loadbalancers) to get the correct subnet addresses.
+Despite not being used in the actual cluster, we use MetalLB to ease the networking config when using the Kind development cluster, making services accessible to the local machine and the container nodes running the K8s nodes.
 
 ```bash
 kubectl apply -f https://github.com/metallb/metallb/raw/main/config/manifests/metallb-native.yaml
@@ -56,7 +65,7 @@ kubectl apply -f https://github.com/metallb/metallb/raw/main/config/manifests/me
 kubectl wait --namespace metallb-system \
                 --for=condition=ready pod \
                 --selector=app=metallb \
-                --timeout=90s
+                --timeout=120s
 
 echo "\
 apiVersion: metallb.io/v1beta1
@@ -66,7 +75,7 @@ metadata:
   namespace: metallb-system
 spec:
   addresses:
-  - 172.xxx.255.200-172.xxx.255.250
+  - 172.28.255.200-172.28.255.250
 ---
 apiVersion: metallb.io/v1beta1
 kind: L2Advertisement
@@ -75,4 +84,4 @@ metadata:
   namespace: metallb-system" | \
 kubectl apply -f -
 ```
-And from here, you should be ready to go and install your services. You might find it interesting to add an Image Registry; check the [wiki page about that](https://github.com/NIAEFEUP/niployments-revamp/wiki/Automated-Image-Deployment).
+And from here, you should be ready to go and install your services. You might find it interesting to add an Image Registry; check the [wiki page about that](./Automated-Image-Deployment.md).
