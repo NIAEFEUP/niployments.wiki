@@ -4,7 +4,7 @@ Keel is an operator for tracking image updates and updating Kubernetes resources
 It is a much simpler approach than using a full-fledged GitOps solution like [ArgoCD](https://argoproj.github.io/cd/) or [FluxCD](https://fluxcd.io/). We think the full-blow GitOps approach is overkill for our use case and might contribute negatively to the accumulated technical debt.
 
 ## Kind development cluster
-We assume you followed the [`kind`](./Development-Cluster.md#kind-development-cluster) cluster config in the [Development cluster page](./Development-Cluster.md) and if so the service IP's will be in the `172.28.0.0/16` subnet.
+We assume you followed the [`kind`](./Development-Cluster.md#kind-development-cluster) cluster config in the [[Development Cluster]] and if so the service IP's will be in the `172.28.0.0/16` subnet.
 
 We assume that Harbor will take the first IP in the range `172.18.255.200` and that Keel will take the second `172.18.255.201`, following the order of configuration in the tutorial. If you're using another subnetwork, pay attention to places where this might be problematic, namely the cluster config setting for configuring the `TLS` ignore option of `containerd` running in each node, allowing it to use images from an unverified image registry, as the Harbor instance configured in the `kind` development cluster. This option is not necessary if the image registry has a valid `TLS` certificate.
 
