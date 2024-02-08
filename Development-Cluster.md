@@ -84,4 +84,4 @@ metadata:
   namespace: metallb-system" | \
 kubectl apply -f -
 ```
-And from here, you should be ready to go and install your services. You might find it interesting to add an Image Registry; check the [wiki page about that](./Automated-Image-Deployment.md).
+And from here, you should be ready to go and install your services. You might find it interesting to add an Image Registry; check the [wiki page about that](./Automated-Image-Deployment).
