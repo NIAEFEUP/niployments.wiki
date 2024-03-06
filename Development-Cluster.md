@@ -6,7 +6,7 @@ One of the cluster types uses **Vagrant** virtual machines to instantiate all th
 The second type, the `Kind cluster` implements a ready-to-go Kubernetes (K8s) cluster to test deployments and K8s-only configs.
 
 ## Digital twin development cluster
-The Development Cluster is a way to ease the development and test NIployments-revamp effectvely. It uses **Vagrant** to standardize the deployment of VMs across platforms and providers.
+The Development Cluster is a way to ease the development and test NIployments-revamp effectively. It uses **Vagrant** to standardize the deployment of VMs across platforms and providers.
 
 ### How to run the cluster
 
@@ -56,8 +56,11 @@ This [config file](https://github.com/NIAEFEUP/niployments-revamp/tree/main/dev/
 kind create cluster --config dev/test-cluster.kind.yaml
 ```
 
-### Instal MetalLB
+### Install MetalLB
 Despite not being used in the actual cluster, we use MetalLB to ease the networking config when using the Kind development cluster, making services accessible to the local machine and the container nodes running the K8s nodes.
+
+> [!WARNING]  
+> More specifically, skipping this step will cause the services to not have an assigned IP address, being unavailable from your computer.
 
 ```bash
 kubectl apply -f https://github.com/metallb/metallb/raw/main/config/manifests/metallb-native.yaml
