@@ -37,6 +37,9 @@ All development and customization to the development cluster is done on the **Va
 
 ## Kind development cluster
 
+> [!NOTE]
+> There is a script, `setup-kind-cluster.sh`, stored under `dev`, which automates this whole process. Follow the instructions bellow if you wish to understand each step.
+
 ### Create a docker network for your cluster
 Despite `kind` creating a network automatically, we create the network used by the cluster manually so we can control the IP's of the services running on the cluster. 
 
@@ -59,7 +62,7 @@ kind create cluster --config dev/test-cluster.kind.yaml
 ### Install MetalLB
 Despite not being used in the actual cluster, we use MetalLB to ease the networking config when using the Kind development cluster, making services accessible to the local machine and the container nodes running the K8s nodes.
 
-> [!WARNING]  
+> [!WARNING]
 > More specifically, skipping this step will cause the services to not have an assigned IP address, being unavailable from your computer.
 
 ```bash
