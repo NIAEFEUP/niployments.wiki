@@ -63,7 +63,7 @@ docker push 172.28.255.200/library/alpine:3.16.3
 ```
 
 
-Check the provided [example-deployment](./example-deployment.yaml).
+Check the provided [example-deployment](https://github.com/NIAEFEUP/niployments-revamp/blob/main/services/image-registry/example-deployment.yaml).
 More configurations are available in the [Keel documentation](https://keel.sh/docs/).
 
 ```bash
