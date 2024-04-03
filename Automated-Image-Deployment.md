@@ -6,9 +6,9 @@ It is a much simpler approach than using a full-fledged GitOps solution like [Ar
 ## Kind development cluster
 We assume you followed the [`kind`](./Development-Cluster.md#kind-development-cluster) cluster config in the [[Development Cluster]] and if so the service IP's will be in the `172.28.0.0/16` subnet.
 
-We assume that Harbor will take the first IP in the range `172.18.255.200` and that Keel will take the second `172.18.255.201`, following the order of configuration in the tutorial. If you're using another subnetwork, pay attention to places where this might be problematic, namely the cluster config setting for configuring the `TLS` ignore option of `containerd` running in each node, allowing it to use images from an unverified image registry, as the Harbor instance configured in the `kind` development cluster. This option is not necessary if the image registry has a valid `TLS` certificate.
+We assume that Harbor will take the first IP in the range `172.18.255.200` and that Keel will take the second `172.18.255.201`, following the order of configuration in the tutorial. If you're using another subnetwork, pay attention to places where this might be problematic, namely the cluster config setting for configuring the `TLS` ignore option for `containerd` instances running in each `kind` node [(config file used in the kind cluster config instructions)](https://github.com/NIAEFEUP/niployments-revamp/blob/main/dev/test-cluster.kind.yaml). This option allows images from unverified image registries, like the Harbor instance to be configured in the `kind` development cluster, to be used by the cluster. This option is not necessary if the image registry has a valid `TLS` certificate.
 
-On your machine you should also add the IP of the Harbor service to your docker config's insecure registries. You should have some config similar to this in `/etc/docker/daemon.json`:
+In order to enable the cluster to use images from unverified registries, you should also add the IP of the Harbor service to the docker config's insecure registries option on your machine. You should have some config similar to this in `/etc/docker/daemon.json`:
 ```json
 {
   "log-level": "warn",
