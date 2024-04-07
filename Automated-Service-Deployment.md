@@ -97,3 +97,11 @@ kubectl describe deployment alpine # Check the image tag
 # You can do it again with the 3.16.5 tag
 ```
 ![Keel dashboard](./images/keel-dashboard.png)
+
+# Using the in-house GitHub action to push images directly from GitHub to Harbor
+
+If you already have a cluster running, you can use the GitHub Action developed specifically for this purpose, which can be found at [NIAEFEUP/push-to-niployments](https://github.com/NIAEFEUP/push-to-niployments).
+
+Instructions on how to use this can be found in the repository's README.md file.
+
+A sample project using this action can be found [here](https://github.com/NIAEFEUP/niployments-deploy-action-test)
