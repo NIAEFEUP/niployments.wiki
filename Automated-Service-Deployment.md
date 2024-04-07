@@ -105,3 +105,6 @@ If you already have a cluster running, you can use the GitHub Action developed s
 Instructions on how to use this can be found in the repository's README.md file.
 
 A sample project using this action can be found [here](https://github.com/NIAEFEUP/niployments-deploy-action-test)
+
+> [!WARNING]
+> Currently this action only works for Image registries served behind HTTPS, due to DOcker Buildx pushing images using HTTPS by default. This can be configured, however the first version of the GH Action will not support it.
