@@ -19,6 +19,10 @@ You can SSH to each node in the cluster, including the router, doing `vagrant ss
 
 In order to delete the cluster you can run `vagrant destroy -f`. 
 
+To run the `deploy-playbook.yaml` file you need `jmespath`:
+```sh
+pip install jmespath
+```
 ### Changing development cluster configuration
 
 If you wish to change the default development cluster configuration, you must copy the `dev-cluster.yaml` into `local-dev-cluster.yaml` and make your changes there. 
