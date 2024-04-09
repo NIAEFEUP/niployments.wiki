@@ -1,5 +1,10 @@
 ### Controller commands
 
+Ensure that `jmespath` is installed:
+```sh
+pip install jmespath
+```
+
 ```sh
 TARGET_DEV="end0"
 rm ~/.ssh/known_hosts # to avoid failed host verification issues, if multiple tries are made
