@@ -1,5 +1,10 @@
 ### Controller commands
 
+Ensure that `helm` and `cilium-cli` is installed:
+```sh
+sudo pacman -Sy helm cilium-cli
+```
+
 Ensure that `jmespath` is installed:
 ```sh
 pip install jmespath
