@@ -1,9 +1,11 @@
 ### Controller commands
 
-Ensure that `helm` and `cilium-cli` is installed:
+Ensure that `helm`, `cilium-cli`, and `avahi` is installed:
 ```sh
-sudo pacman -Sy helm cilium-cli
+sudo pacman -Sy helm cilium-cli avahi
 ```
+
+Ensure that your computer can configure IPV4LL routes or install `avahi-autoipd` and then configure it to the target interface connected to the switch.
 
 Ensure that `jmespath` is installed:
 ```sh
