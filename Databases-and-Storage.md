@@ -21,10 +21,26 @@ The cluster hosts PostgreSQL and MongoDB instances. These instances are distribu
 
 
 ### PostgreSQL
-Distributed PostgreSQL database using [CloudNativePG](https://cloudnative-pg.io/).
-#### Configuration
-#### Backups
+Distributed PostgreSQL database using [CloudNativePG](https://cloudnative-pg.io/) (referred to as CNPG from now on).
 
+#### Configuration
+
+To configure PostgreSQL, after setting up the cluster, you just need to run the script [`deploy-cnpg-dev.sh`](https://github.com/NIAEFEUP/niployments-revamp/blob/main/services/databases/postgresql/deploy-cnpg-dev.sh), for development, or [`deploy-cnpg-prod.sh`](https://github.com/NIAEFEUP/niployments-revamp/blob/main/services/databases/postgresql/deploy-cnpg-prod.sh), for production, from the root of the repository. For production, you may want to set (in the beginning of the script) the port to where you want to expose the service. The scripts do the following:
+
+1. Install the CNPG operator manifest
+2. Wait for the operator to be available
+3. Create a CNPG cluster in a new namespace `pg`
+4. Wait a hard-coded amount of time for the first pod to be created (at the time of writing, `kubectl` does not allow to wait for a non-existing resource)
+5. Wait for the rest of the pods to be ready
+6. In the case of the development script, port-forwards the specified local port to the port of the service pod port
+
+From there, you can connect to the database using the following command:
+
+```
+psql -h localhost -p <port> -U <user> tts-db
+```
+
+The configured users are `tts` (owner) and `ni` (superuser).
 
 ### MongoDB
 We have two versions of MongoDB deployed using different storage strategies.
@@ -36,7 +52,9 @@ Because of the outdated version of MongoDB used by the [old website](https://git
 Backups of the data are ensured by the distributed block storage backup mechanism.
 
 #### Distributed MongoDB instance
+
 ##### Configuration
+
 ##### Backups
 
 ## Longhorn - Distributed flash block storage
