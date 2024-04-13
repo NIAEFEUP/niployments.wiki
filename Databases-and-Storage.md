@@ -1,9 +1,9 @@
 # Databases and Storage
-To ensure our storage needs we will be using a 2-tier storage system with flash and HDD memory. Flash storage will be used for all the applications requiring high-speed storage, such as our distibuted PostgreSQL and MongoDB databases. HDD storage will be used for applications that require large storage quantities.
+To ensure our storage needs we will be using a 2-tier storage system with flash and HDD memory. Flash storage will be used for all the applications requiring high-speed storage, such as our distributed PostgreSQL and MongoDB databases. HDD storage will be used for applications that require large storage quantities.
 
 
 ## SSD Storage
-All nodes are equiped with SSDs used for the OS and pods.
+All nodes are equipped with SSDs used for the OS and pods.
 
 In the K8s context, SSD storage is used for the distributed databases and for the distributed block storage system (currently Longhorn) to be used for general distributed reliable storage.
 
@@ -21,7 +21,7 @@ The cluster hosts PostgreSQL and MongoDB instances. These instances are distribu
 
 
 ### PostgreSQL
-Distributed PostgreSQL databse using [CloudNativePG](https://cloudnative-pg.io/).
+Distributed PostgreSQL database using [CloudNativePG](https://cloudnative-pg.io/).
 #### Configuration
 #### Backups
 
@@ -40,7 +40,7 @@ Backups of the data are ensured by the distributed block storage backup mechanis
 ##### Backups
 
 ## Longhorn - Distributed flash block storage
-Longhorn is a distributed block storage system for Kubernetes that uses block storage and provides features like snapshots, backups. By replicating the data across multiple nodes, Longhorn ensures data availability and redundancy, even in case of node failure.
+Longhorn is a distributed block storage system for Kubernetes that uses block storage and provides features like snapshots, and backups. By replicating the data across multiple nodes, Longhorn ensures data availability and redundancy, even in case of node failure.
 
 ### Configuration
 After making sure all [pre-requisites](https://longhorn.io/docs/1.6.1/deploy/install/#installation-requirements) (the deploy ansible playbook should ensure this) are met and that a secret with the backup credential is created [(instructions here)](https://longhorn.io/docs/1.6.1/snapshots-and-backups/backup-and-restore/set-backup-target/), Longhorn can be installed using the script available at [`services/storage/longhorn/deploy.sh`](https://github.com/NIAEFEUP/niployments-revamp/blob/main/services/storage/longhorn/deploy.sh). This script receives a values file with the desired configurations for the Longhorn installation as an argument. The values file should be based on the `dev-values.yaml` file available at [`services/storage/longhorn/dev-values.yaml`](https://github.com/NIAEFEUP/niployments-revamp/blob/main/services/storage/longhorn/dev-values.yaml).
@@ -105,7 +105,7 @@ Some Storage Classes with different settings are available at [`services/storage
 - [`longhorn-locality-no-backup`](https://github.com/NIAEFEUP/niployments-revamp/blob/main/services/storage/longhorn/storageClasses/longhorn-locality-no-backup.yaml) - Storage Class with `dataLocality: "best-effort"` and `replicaAutoBalance: "least-effort"`.
 - [`longhorn-retain-no-backup-retain`](https://github.com/NIAEFEUP/niployments-revamp/blob/main/services/storage/longhorn/storageClasses/longhorn-locality-no-backup-retain.yaml) - Storage Class with `dataLocality: "best-effort"`, `replicaAutoBalance: "least-effort"` and `reclaimPolicy: "Retain"`.
 
-All classes have fake storage classes with matching names available at [`services/storage/longhorn/storageClasses/fakeDevClasses/`](https://github.com/NIAEFEUP/niployments-revamp/blob/main/services/storage/longhorn/storageClasses/fakeDevClasses/). These do not implement any Longhorn behaviour and use local path provisoning. However, they keep the retention polices.
+All classes have fake storage classes with matching names available at [`services/storage/longhorn/storageClasses/fakeDevClasses/`](https://github.com/NIAEFEUP/niployments-revamp/blob/main/services/storage/longhorn/storageClasses/fakeDevClasses/). These do not implement any Longhorn behavior and use local path provisioning. However, they keep the retention policies.
 
 ### Backups
 Longhorn provides backup mechanisms for volumes using many different strategies.
@@ -119,7 +119,7 @@ The snapshot recurring job is defined to run every day at 00:00 and 12:00. It wi
 
 
 #### Backups *per se*
-Offsite backups can be made using different storage provieders. The most interesting for our use-case are NFS and S3.
+Offsite backups can be made using different storage providers. The most interesting for our use-case are NFS and S3.
 
 We are currently planning on using R2 ([Clouflares S3 compatible object storage](https://www.cloudflare.com/products/r2/)) as the backup storage for Longhorn. It's a cheap and reliable solution without egress fees.
 
