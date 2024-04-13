@@ -29,7 +29,7 @@ To configure PostgreSQL, after setting up the cluster, you just need to run the 
 
 1. Install the CNPG operator manifest
 2. Wait for the operator to be available
-3. Create a CNPG cluster in a new namespace `pg`
+3. Create a CNPG cluster in a new namespace `pg`, with a database `tts-db` with users `tts` (owner) and `ni` (superuser).
 4. Wait a hard-coded amount of time for the first pod to be created (at the time of writing, `kubectl` does not allow to wait for a non-existing resource)
 5. Wait for the rest of the pods to be ready
 6. In the case of the development script, port-forwards the specified local port to the port of the service pod port
@@ -40,10 +40,8 @@ From there, you can connect to the database using the following command:
 psql -h localhost -p <port> -U <user> tts-db
 ```
 
-The configured users are `tts` (owner) and `ni` (superuser).
-
 ### MongoDB
-We have two versions of MongoDB deployed using different storage strategies.
+We have two versions of MongoDB deployed using different storage strategies. For this, we use the [MongoDB Community Kubernetes Operator](https://github.com/mongodb/mongodb-kubernetes-operator/tree/master)
 
 #### MongoDB instance using distributed block storage
 Because of the outdated version of MongoDB used by the [old website](https://github.com/NIAEFEUP/Website-NIAEFEUP) and because we needed it to be up and running as fast as possible, we decided to configure a MongoDB instance without any kind of high-availability apart from using the distributed block storage. This way we can have some form of redundancy and data high availability, despite having only one instance running at a time.
@@ -55,7 +53,13 @@ Backups of the data are ensured by the distributed block storage backup mechanis
 
 ##### Configuration
 
-##### Backups
+You can configure MongoDB very similarly to PostgreSQL: just run `deploy-mongodb-dev.sh` for development and `deploy-mongodb-prod.sh` for production, again, from the root of the repository. In development, the local port can be specified at the beginning of the script. The scripts do the following:
+
+1. Add the "MongoDB Helm Charts for Kubernetes" repository to Helm
+2. Install the "Custom Resource Definitions" and the "Community Operator" in a new namespace `mongodb`
+3. Deploy the replica set, with a user `ni`
+4. Wait a hard-coded amount of time for the first pod to be created (at the time of writing, `kubectl` does not allow to wait for a non-existing resource)
+5. Wait for the rest of the pods to be ready
 
 ## Longhorn - Distributed flash block storage
 Longhorn is a distributed block storage system for Kubernetes that uses block storage and provides features like snapshots, and backups. By replicating the data across multiple nodes, Longhorn ensures data availability and redundancy, even in case of node failure.
