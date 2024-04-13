@@ -24,5 +24,5 @@ sudo ip a add 10.10.0.199/24 dev $TARGET_DEV || sudo ip r add 10.10.0.0/24 dev $
 
 You can run this command (inside the cluster network):
 ```sh
-ssh ni@10.10.0.3 -i .ssh/new_key "sudo cat /etc/rancher/rke2/rke2.yaml" | yq '.clusters[0].cluster.server="https://10.10.0.3:6443/"' > ~/.kube/config
+export NODE_IP="10.10.0.4"; mkdir -p "$HOME/.kube" && ssh "ni@$NODE_IP" -i .ssh/new_key "sudo cat /etc/rancher/rke2/rke2.yaml" | yq ".clusters[0].cluster.server=\"https://$NODE_IP:6443/\"" > ~/.kube/config; unset NODE_IP
 ```
