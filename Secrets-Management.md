@@ -1,0 +1,255 @@
+# Secrets management
+
+## Why use Vault and Vault Operator
+
+### The problem with default kubernetes secrets
+
+By default, as stated in the official documentation, kubernetes secrets are, by default, stored in plain text, which
+makes them vulnerable in case an attacker is able to read data from the server. Although the probabilities of this occurring are small, it is a risk we deemed unworthy to take.
+
+### Using vault and vault operator
+
+[Vault](https://www.vaultproject.io/) is a solution that we found in order to securely store encrypted secrets, among other features such as PKI infraestructure.
+
+However, `Vault` itself is not enough, since it works as a repository of secrets, which means that, by itself, does not sync the secrets to the kubernetes pods, so a solution is needed for the pods to have access to the secrets that are held on the vault repository.
+
+Due to this reason, we decided to use the [Vault Operator](https://developer.hashicorp.com/vault/tutorials/kubernetes/vault-secrets-operator) which uses semantics native to kubernetes, since it is just one more kubernetes operator, which makes it easy to sync secrets between `Vault` and the pods that use them.
+
+The other alternative would be to use a sidecar injector, but that was deemed as a more complicated process, since it is not something native to kubernetes like the operator pattern is as well as it required to make annotations to the `.yaml` files of the deployed services, increasing the complexity of deployments.
+
+## How to deploy vault and vault operator during development 
+
+There is a script called `setup-vault-dev.sh` contained in the `services/vault` folder that you can run in order to deploy vault and vault operator in deploy mode.
+
+```bash
+./services/vault/deploy-vault-dev.sh
+```
+
+## How can a pod have access to the secrets
+
+The steps to make a pod have access to the secrets can either be done with the `Vault UI` or via the issuing of commands in the terminal. The examples in this document will mainly show examples of the `CLI` commands as the using of the user interface is fairly intuitive due to the great job made by the `Vault`.
+
+In order to connect to vault inside the terminal you must issue the command:
+
+```bash
+kubectl exec --stdin=true --tty=true vault-0 -n vault -- /bin/sh
+```
+
+This will open a shell inside of the vault pod.
+
+### 1. Enable kubernetes authentication for the vault pod
+
+In order for other pods to be able to communicate and be authenticated with
+the vault service, we need to setup an authentication method for the 
+vault method, which we do in this case using the kubernetes auth method.
+
+```bash
+vault auth enable -path demo-auth-mount kubernetes
+```
+
+```bash
+vault write auth/demo-auth-mount/config \
+  kubernetes_host="https://$KUBERNETES_PORT_443_TCP_ADDR:443"
+```
+
+Below is a picture of all supported vault authentication methods to date (5th June 2024):
+
+![image](https://github.com/NIAEFEUP/niployments/assets/59887569/d60f4fcd-981c-4e54-878b-70c63b71ea86)
+
+### 2. Enabling the secrets engine
+
+> We enable a secrets engine at a specified path and then we create a policy for that folder indicating which namespace and service accounts will have access to that path, making it easy to isolate secrets from pods that do not need to have access to it.
+
+There is more than one type of secret engine and the way to configure those will change depending on the type. Below follows a picture of all the possible secret engines available taken at 5th June 2024.
+
+![image](https://github.com/NIAEFEUP/niployments/assets/59887569/b81bb8d6-ec72-48d9-8fa2-6d5ae70120d9)
+
+For example, we can use a different secret engine for a database connection than
+to just a normal secret like a jwt token. With database secrets we can create users and then use them on our database pods.
+
+**Generic example**
+
+```bash
+vault secrets enable -path=<path_name> <type>
+```
+
+**Specific example**
+
+```bash
+vault secrets enable -path=kvv2 kv-v2
+```
+
+In this specific example we are enabling a secrets engine of type `kv-v2`.
+
+It is important to point out that vault already comes with a default `kv-v2`
+secrets engine called `secret`.
+
+This creates a filesystem point inside vault where secrets can be stored.
+
+An important characteristic is that in vault, when you create a secret, it will not be a single key pair value. Instead, in vault
+when you create a secret, the secret is actually a dictionary.
+
+So, for example, you could have a secret named `postgres-db`, which would like this inside vault:
+
+```yaml
+{
+    _raw: # this is metadata from the secret
+    'username': 'cool-username',
+    'password': 'strong-password',
+}
+```
+
+## 3. Writing to the secrets engine
+
+```bash
+vault kv put kvv2/webapp/config username="static-user" password="static-password"
+```
+
+The `webapp/config` part is just the folder the secret will be put on inside the secrets engine.
+
+## 4. Create a policy for the secrets
+
+**Generic example**
+
+```bash
+vault policy write <policy_name> - <<EOF
+path "<path_name>/*" {
+   capabilities = ["read"]
+}
+EOF
+```
+
+**Specific example:**
+
+```bash
+vault policy write dev - <<EOF
+path "kv2/* {
+   capabilities = ["read"]
+}
+EOF
+```
+
+## 5. Create a role for the policy
+
+This will be responsbile to allow pods with this role to be able to access the path of the secrets.
+
+```bash
+vault write <auth-endpoint>/role/<name_of_role> \
+   bound_service_account_names=default \
+   bound_service_account_namespaces=app \
+   policies=dev \
+   audience=vault \
+   ttl=24h
+```
+
+In this case, the `auth-endpoint` would be `demo-auth-mount` as defined on [step 1](#1-enable-kubernetes-authentication-for-the-vault-pod).
+
+## 6. Allowing the secret to access vault
+
+We need to setup an authentication method in the secret in order to specify
+its role so that the vault pod can check if that role has access to a specific path where secrets could be stored.
+
+As specified [here](https://github.com/hashicorp-education/learn-vault-secrets-operator/blob/main/vault/vault-auth-static.yaml):
+
+```yaml
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultAuth
+metadata:
+  name: secret-auth-wathever-name-you-like
+  namespace: app
+spec:
+  method: kubernetes
+  mount: demo-auth-mount
+  kubernetes:
+    role: role1
+    serviceAccount: default
+    audiences:
+      - vault
+```
+
+The `mount` is the name of authentication endpoint we created on [step 1](#1-enable-kubernetes-authentication-for-the-vault-pod).
+
+The `role` is the role we created for the policy.
+
+As for the secret, as stated [here](https://github.com/hashicorp-education/learn-vault-secrets-operator/blob/main/vault/static-secret.yaml) would look like this:
+
+```yaml
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultStaticSecret
+metadata:
+  name: demo-secret
+  namespace: app
+spec:
+  type: kv-v2
+
+  # mount path
+  mount: kvv2
+
+  # path of the secret
+  path: webapp/config
+
+  # dest k8s secret
+  destination:
+    name: secretkv
+    create: true
+
+  # static secret refresh interval
+  refreshAfter: 30s
+
+  # Name of the CRD to authenticate to Vault
+  vaultAuthRef: secret-auth-wathever-name-you-like
+```
+
+The `vaultAuthRef` is the name specified on the metadata of the yaml of the authentication of the service.
+
+It is worth it to point out that the secret needs to be inside the same namespace that was specified on the secret authentication yaml.
+
+## 7. Adding the reference to the secrets to the deployment yaml
+
+You can find a full example of a `YAML` deployment with vault, you can find it [here](https://github.com/hashicorp-education/learn-vault-secrets-operator/blob/main/dynamic-secrets/app-deployment.yaml).
+
+The more relevant part is here:
+
+```yaml
+spec:
+    volumes:
+        - name: secrets
+          secret:
+            secretName: "demo-secret"
+    containers:
+        - name: example
+          image: nginx:latest
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: "vso-db-demo"
+                  key: password
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: "vso-db-demo"
+                  key: username
+          volumeMounts:
+            - name: secrets
+              mountPath: /etc/secrets
+              readOnly: true
+```
+
+In this specific example, this allows to pass environment variables to the deployed application that this yaml deploys and the values are fetched from the vault secrets engine.
+
+As you can see in this part
+
+```yaml
+secretKeyRef:
+    name: "demo-secret"
+    key: password
+```
+
+It reiterates with was said before that **vault secrets are dictionaries**, and because of that, we tell the name of the secret and then the key that we want to fetch from the dictionary.
+
+## References
+
+- [Vault secret example on github](https://github.com/hashicorp-education/learn-vault-secrets-operator/tree/main)
+
+- [Vault Documentation](https://developer.hashicorp.com/vault/tutorials/kubernetes/vault-secrets-operator)
