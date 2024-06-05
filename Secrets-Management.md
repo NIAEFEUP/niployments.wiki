@@ -250,6 +250,8 @@ It reiterates with was said before that **vault secrets are dictionaries**, and 
 
 ## References
 
+- [Vault configuration yaml documentation](https://developer.hashicorp.com/vault/docs/platform/k8s/helm/configuration)
+
 - [Vault secret example on github](https://github.com/hashicorp-education/learn-vault-secrets-operator/tree/main)
 
 - [Vault Documentation](https://developer.hashicorp.com/vault/tutorials/kubernetes/vault-secrets-operator)
