@@ -37,6 +37,15 @@ kubectl exec --stdin=true --tty=true vault-0 -n vault -- /bin/sh
 
 This will open a shell inside of the vault pod.
 
+### 0. Accessing the UI
+
+When running in development mode (with `services/vault/vault-dev-values.yaml`), in order to be able to access the UI, you will be prompted by a login page where you have to input a token.
+
+![image](https://github.com/NIAEFEUP/niployments/assets/59887569/b99f2ef4-2b7f-4bed-a95f-25490ce1908d)
+
+
+In this case, because the value specified on the yaml is the root token, you just have to write 'root` as the token.
+
 ### 1. Enable kubernetes authentication for the vault pod
 
 In order for other pods to be able to communicate and be authenticated with
