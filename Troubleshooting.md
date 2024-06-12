@@ -1,3 +1,42 @@
+# How can I migrate a PVC into another PVC?
+
+Firstly, you'll need to create the new PVC **with a different name** than the old one (you can rename it later by doing some shenanigans, or by using some kubectl plugins), then you can run this job:
+
+```yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pvc-migration-job
+  namespace: <INSERT-NAMESPACE-HERE>
+spec:
+  ttlSecondsAfterFinished: 100
+  completions: 1
+  parallelism: 1
+  backoffLimit: 3
+  template:
+    spec:
+      containers:
+      - name: volume-migration
+        image: ubuntu
+        tty: true
+        command: ["/bin/sh"]
+        args: ["-c", "cp -r -v /mnt/old/** /mnt/new"]
+        volumeMounts:
+          - name: old-vol
+            mountPath: /mnt/old
+          - name: new-vol
+            mountPath: /mnt/new
+      volumes:
+        - name: old-vol
+          persistentVolumeClaim:
+            claimName: <INSERT-OLD-PVC-NAME-HERE> # change to data source PVC
+        - name: new-vol
+          persistentVolumeClaim:
+            claimName: <INSERT-NEW-PVC-NAME-HERE> # change to data target PVC
+      restartPolicy: Never
+```
+After running the job should auto-delete itself, after some time, and you might now delete the old PVC (please do this when all things are working again, to avoid accidental data loss).
+
 # I've accidentally deleted a PVC, how can I restore it?
 
 At this point, you have two options:
