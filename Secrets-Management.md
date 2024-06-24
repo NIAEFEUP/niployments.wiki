@@ -257,6 +257,40 @@ secretKeyRef:
 
 It reiterates with was said before that **vault secrets are dictionaries**, and because of that, we tell the name of the secret and then the key that we want to fetch from the dictionary.
 
+## How to deploy it in production and more deep information how Vault works
+
+As expected, the data inside Vault is encrypted and as all encryption methods, it requires encryption and decryption keys.
+
+In the default config, when Vault is initialized, it creates a key which is stored with the data. However, to prevent storing the plaintext version of the key, the key is encrypted with a `root key`. The `root key` is the same as the `root token` and is the token that all users of Vault need to know in order to be able to decrypt the data and interact with.
+
+In the default config Vault uses an algorithm for secret sharing among a group called [Shamir's secret sharing](https://en.wikipedia.org/wiki/Shamir%27s_secret_sharing).
+
+In order to protect the value of the `root` token, this token is built from possibly more than one key, in order to make it harder to find the value of the `root` token. These keys from which the root token is built from are called key shares.
+
+For example, if we have 3 key shares and a threshold of 2, it means that in order to obtain the value of the root token we need two of those key shares. It may be easier to think of the threshold as the quorum needed to reach the actual value of the root token.
+
+### 1. Unsealing the vault
+
+![image](https://github.com/NIAEFEUP/niployments/assets/59887569/82907470-dcdf-4181-99d5-dd5e375460c8)
+
+#### 1.1. What is the value of the root key?
+
+Exactly, that is what we need to discover, which is why we need to unseal the vault, in order to obtain the plaintext value of the `root` token, which means:
+
+- Specifying the number of key shares
+
+- The threshold (*quorum*) needed to obtain the plaintext value of the root token
+
+After specifying those parameters and clicking on `Initialize`, we are able to begin unsealing the vault and getting the value of the root token.
+
+#### 1.3. Isn't it  insecure for a `vault` instance to allow us just to get the plaintext version of the root key?
+
+It is not insecure because **`vault` only allows this type of requests on an instance which has no data and was just initialized.**. 
+
+For obvious security reasons, the operation of getting a plaintext version of the root token is not normally allowed.
+
+For further details as why `vault` starts sealed, you can them [here](https://developer.hashicorp.com/vault/docs/concepts/seal)
+
 ## References
 
 - [Vault configuration yaml documentation](https://developer.hashicorp.com/vault/docs/platform/k8s/helm/configuration)
@@ -264,3 +298,7 @@ It reiterates with was said before that **vault secrets are dictionaries**, and 
 - [Vault secret example on github](https://github.com/hashicorp-education/learn-vault-secrets-operator/tree/main)
 
 - [Vault Documentation](https://developer.hashicorp.com/vault/tutorials/kubernetes/vault-secrets-operator)
+
+- [Vault deploy guide](https://developer.hashicorp.com/vault/tutorials/getting-started/getting-started-deploy)
+
+- [Vault sealing reason](https://developer.hashicorp.com/vault/docs/concepts/seal)
