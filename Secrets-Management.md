@@ -300,6 +300,8 @@ For further details as why `vault` starts sealed, you can them [here](https://de
 
 ## References
 
+- [Vault with raft integrated storage](https://developer.hashicorp.com/vault/tutorials/day-one-raft/raft-deployment-guide#initialize-vault)
+
 - [Vault configuration yaml documentation](https://developer.hashicorp.com/vault/docs/platform/k8s/helm/configuration)
 
 - [Vault secret example on github](https://github.com/hashicorp-education/learn-vault-secrets-operator/tree/main)
