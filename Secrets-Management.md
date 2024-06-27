@@ -37,6 +37,13 @@ kubectl exec --stdin=true --tty=true vault-0 -n vault -- /bin/sh
 
 This will open a shell inside of the vault pod.
 
+In **production** environments, we will not be able to issue commands in the terminal without an authentication token unless we explicitly authenticate.
+
+Some ways include:
+
+- **Using the root token** $\rightarrow$ `export VAULT_TOKEN=<root-token>` inside the `vault-cli`.
+- **Using username and password** $\rightarrow$ `vault login -method=userpass username=<username> password=<password>`
+
 ### 0. Accessing the UI
 
 When running in development mode (with `services/vault/vault-dev-values.yaml`), in order to be able to access the UI, you will be prompted by a login page where you have to input a token.
