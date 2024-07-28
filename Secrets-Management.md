@@ -1,5 +1,9 @@
 # Secrets management
 
+# How to store secrets in the repo
+
+For practical reasons, some secrets will not be stored inside the Vault. Those manifests that might be committed into this repository **must** have its content replaced with `<FILL-IN>`. You also have a simple script available (`check_secrets.sh`) that outputs every manifest file with at least one `<FILL-IN>` entry. You can use this script to check if you have correctly filled in all secrets for your purpose.  
+
 ## Why use Vault and Vault Operator
 
 ### The problem with default kubernetes secrets
