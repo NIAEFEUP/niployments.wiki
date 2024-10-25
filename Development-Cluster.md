@@ -12,7 +12,7 @@ The Development Cluster is a way to ease the development and test NIployments-re
 
 1. Install [Vagrant](https://developer.hashicorp.com/vagrant/downloads)
 2. Install a virtualization provider. You can use [Virtualbox](https://www.virtualbox.org/) (Windows/Linux/macOS) or libvirt (Linux only, but more performant than Virtualbox).
-3. Edit **dev-cluster.yaml** to suit your pc configuration. You can adjust RAM for each node, the number of nodes, and networking (**important if you are using libvirt**)
+3. Edit **dev-cluster.yaml** to suit your pc configuration. You can adjust RAM and vCPU for each node, the number of nodes, and networking (**important if you are using libvirt**)
 4. Run the cluster with `vagrant up` (take a coffee, it can take a while for the first time). In order to stop it, you can run `vagrant halt`
 
 You can SSH to each node in the cluster, including the router, doing `vagrant ssh cluster<n>`, being **n** the node number (So if you have 3 nodes, you can access cluster1, cluster2 and cluster3). In order to access the router you can do `vagrant ssh router`.
