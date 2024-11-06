@@ -23,7 +23,14 @@ The other alternative would be to use a sidecar injector, but that was deemed as
 
 ## How to deploy vault and vault operator during development 
 
-There is a script called `setup-vault-dev.sh` contained in the `services/vault` folder that you can run in order to deploy vault and vault operator in deploy mode.
+Before you deploy vault, you must have `trust-manager` deployed which can be done with:
+
+```bash
+# from the niployments repo folder
+./services/trust-manager/deploy.sh
+```
+
+Now with vault, there is a script called `setup-vault-dev.sh` contained in the `services/vault` folder that you can run in order to deploy vault and vault operator in deploy mode.
 
 ```bash
 ./services/vault/deploy-vault-dev.sh
