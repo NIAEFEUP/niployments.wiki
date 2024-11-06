@@ -296,6 +296,11 @@ For example, if we have 3 key shares and a threshold of 2, it means that in orde
 
 ![image](https://github.com/NIAEFEUP/niployments/assets/59887569/82907470-dcdf-4181-99d5-dd5e375460c8)
 
+**This is an example image of selecting only one key share (just 1 key appears)**
+
+![image](https://github.com/user-attachments/assets/757112fc-1bed-44a6-80d1-d4d90e9fe844)
+
+
 #### 1.1. What is the value of the root key?
 
 Exactly, that is what we need to discover, which is why we need to unseal the vault, in order to obtain the plaintext value of the `root` token, which means:
