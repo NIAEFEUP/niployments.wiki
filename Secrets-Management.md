@@ -30,6 +30,11 @@ Before you deploy vault, you must have `trust-manager` deployed which can be don
 ./services/trust-manager/deploy.sh
 ```
 
+
+> [!CAUTION]
+> In order to actually deploy the vault pod in your local cluster [you need to have metal-lb installed](https://github.com/NIAEFEUP/niployments/wiki/Development-Cluster#install-metallb).
+
+
 Now with vault, there is a script called `setup-vault-dev.sh` contained in the `services/vault` folder that you can run in order to deploy vault and vault operator in deploy mode.
 
 ```bash
