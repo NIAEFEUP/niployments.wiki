@@ -28,3 +28,4 @@ CREATE DATABASE <database> OWNER <user>;
 GRANT ALL PRIVILEGES ON DATABASE <database> TO <user>;
 ```
 
+**Do not forget to also update the cnpg-cluster.yaml and cnpg-secrets.yaml inside of the services/databases/postgresql folder in order to make it reproducible in future re-deployments**
