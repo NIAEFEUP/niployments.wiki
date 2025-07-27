@@ -34,7 +34,9 @@ You can either clone with HTTPS or SSH. If you choose the latter you have to cre
 
 2. `pnpm install`
 
-3. `pnpm run build`
+3. `cd niployments/`
+
+4. `pnpm run build`
 
 You can then run `pulumi preview` to check for errors and to preview the changes that will happen in the stack. 
 
