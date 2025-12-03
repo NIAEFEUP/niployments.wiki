@@ -49,6 +49,13 @@ All development and customization to the development cluster is done on the **Va
 > [!IMPORTANT]
 > You'll need [docker-mac-net-connect](https://github.com/chipmk/docker-mac-net-connect) installed and running in order to access the exposed services from your local machine.
 
+You need to have the following packages installed:
+
+- `kind`
+- `helm`
+- `docker`
+- `cilium`
+- `kubectl`
 
 ### Create a docker network for your cluster
 Despite `kind` creating a network automatically, we create the network used by the cluster manually so we can control the IP's of the services running on the cluster. 
