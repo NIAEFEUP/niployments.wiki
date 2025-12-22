@@ -23,4 +23,4 @@ Some default configurations were set up, like the keyboard and system language. 
 - username: ni
 - password: n1bl04t:)
 
-The password value is the default one, existing servers should have a different servers. However, after installing the operating system, the password of user `ni` will be `n1bl04t:)`
+The password value is the default one, existing servers should have a different password. However, after installing the operating system, the password of user `ni` will be `n1bl04t:)`
