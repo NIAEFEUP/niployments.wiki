@@ -57,24 +57,14 @@ You need to have the following packages installed:
 - `cilium`
 - `kubectl`
 
-### Create a docker network for your cluster
-Despite `kind` creating a network automatically, we create the network used by the cluster manually so we can control the IP's of the services running on the cluster. 
-
-To do so run:
-```bash
-docker network create kind \
-  --subnet=172.28.0.0/16 \
-  --gateway 172.28.0.1 \
-  --opt "com.docker.network.bridge.enable_ip_masquerade"="true" \
-  --opt "com.docker.network.driver.mtu"="1500"
-```
-
-### Create the cluster using the config file provided
-This [config file](https://github.com/NIAEFEUP/niployments-revamp/tree/main/dev/test-cluster.kind.yaml) allows the kubelet (running containerd) inside the containerised kind nodes to pull from registries with unverified `TLS` certificates. Check out more in this [StackOverflow post](https://stackoverflow.com/a/65116333).
+### Run the dev script
 
 ```bash
-kind create cluster --config dev/test-cluster.kind.yaml
+./dev/setup-kind-cluster.sh
 ```
+
+> [!IMPORTANT]
+> The [config file](https://github.com/NIAEFEUP/niployments-revamp/tree/main/dev/test-cluster.kind.yaml) allows the kubelet (running containerd) inside the containerised kind nodes to pull from registries with unverified `TLS` certificates. Check out more in this [StackOverflow post](https://stackoverflow.com/a/65116333).
 
 ### Install MetalLB
 Despite not being used in the actual cluster, we use MetalLB to ease the networking config when using the Kind development cluster, making services accessible to the local machine and the container nodes running the K8s nodes.
