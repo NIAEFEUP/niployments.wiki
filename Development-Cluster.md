@@ -98,3 +98,26 @@ metadata:
 kubectl apply -f -
 ```
 And from here, you should be ready to go and install your services. You might find it interesting to add an Image Registry; check the [wiki page about that](./Automated-Image-Deployment).
+
+# Troubleshooting
+
+This section will contain known problems some people have running the dev cluster and their solutions, in case you may need them.
+
+### 1. `docker exec --privileged niployments-test-cluster-worker kubeadm join --config /kind/kubeadm.conf` 
+
+The error that appears is the following:
+
+```
+ERROR: failed to create cluster: failed to join node with kubeadm: command 
+"docker exec --privileged niployments-test-cluster-worker kubeadm join --config /kind/kubeadm.conf --skip-phases=preflight --v=6" 
+failed with error: exit status 1
+```
+
+This may be because of the node not being able to start `CAdvisor`. Try the following commands to see if it gets fixed:
+
+```bash
+sudo sysctl fs.inotify.max_user_watches=524288
+sudo sysctl fs.inotify.max_user_instances=512
+```
+
+If that works, consider permanently making this change by writing it to `/etc/systcl.conf` of your PC.
