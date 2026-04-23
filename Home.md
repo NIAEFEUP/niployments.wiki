@@ -4,3 +4,4 @@ Welcome to the niployments-revamp wiki!
 
 - [[Development Cluster]]
 - [[Automated Service Deployment]]
+- [[Services/Services-Index|Services Index]]
