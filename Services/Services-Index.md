@@ -5,6 +5,8 @@ This section documents each deployed service in a consistent way so it is easier
 ## Service pages
 
 - [Service Template](./_Service-Template)
+- [AEFEUP Website](./aefeup-website)
+- [Games/Minecraft (MiniCraft)](./games-minicraft)
 
 ## Conventions
 

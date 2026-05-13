@@ -77,8 +77,3 @@
 
 - Code paths in this repository for this service.
 - Related wiki pages.
-
-## Ownership and review
-
-- Last reviewed: `<YYYY-MM-DD>`
-- Cluster scope: `<dev | prod | both>`
