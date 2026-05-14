@@ -1,8 +1,8 @@
-# AEFEP Website
+# AEFEUP Website
 
 ## Description
 
-The AEFEP website is the official public-facing website for the Associação dos Estudantes da Faculdade de Engenharia da Universidade do Porto (AEFEUP). It serves as an informational portal for students, faculty, and visitors to access information about the student association's activities, events, and resources.
+The AEFEUP website is the official public-facing website for the Associação dos Estudantes da Faculdade de Engenharia da Universidade do Porto (AEFEUP). It serves as an informational portal for students, faculty, and visitors to access information about the student association's activities, events, and resources.
 
 ## Architecture and Software Structure
 
