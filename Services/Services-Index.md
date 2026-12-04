@@ -7,6 +7,7 @@ This section documents each deployed service in a consistent way so it is easier
 - [Service Template](./_Service-Template)
 - [AEFEUP Website](./aefeup-website)
 - [Games/Minecraft (MiniCraft)](./games-minicraft)
+- [Firefly III](./firefly)
 
 ## Conventions
 
