@@ -35,29 +35,7 @@ Everything lives in the `firefly` namespace, except the database, which lives in
 | ConfigMap | `firefly-iii` | Helm chart | Non secret config from `config.env` in `values.yaml`. |
 | PVC | `firefly-iii` | Helm chart | 1Gi, `longhorn-locality-retain`, holds uploaded attachments. |
 
-### Data flow
-
-```
-Browser
-  │ HTTPS
-  ▼
-Cloudflare (proxied, nifeup.com)
-  ▼
-Traefik  (websecure, TLS from secret firefly-cert)
-  │ IngressRoute firefly-https
-  ▼
-Service firefly-iii:80 ──► Pod firefly-iii:8080
-                              │            │
-                              │            └─► PVC firefly-iii (attachments)
-                              ▼
-                 cnpg-cluster-rw.pg.svc.cluster.local:5432
-                 database firefly, role firefly
-
-CronJob firefly-iii-cronjob (optional, daily 03:00)
-  └─► curl http://firefly-iii:80/api/v1/cron/<STATIC_CRON_TOKEN>
-```
-
-All application data is in Postgres. The only thing on disk is attachments.
+Requests come in through Traefik, which routes them to the `firefly-iii` service. The app keeps all its data, user accounts included, in the `firefly` database on the CNPG cluster. The only thing it keeps on disk is uploaded attachments, on its PVC.
 
 ### Dependencies
 
@@ -71,8 +49,8 @@ All application data is in Postgres. The only thing on disk is attachments.
 
 #### External dependencies
 
-- **Cloudflare**: DNS for `nifeup.com`.
-- **Let's Encrypt**: TLS certificate.
+- **Cloudflare** (production only): DNS for `nifeup.com`, managed by external-dns, and the DNS challenge cert-manager uses to get the certificate. In dev the domain is mapped through `/etc/hosts` instead.
+- **Let's Encrypt** (production only): TLS certificate. Dev uses a self signed one.
 - **Docker Hub**: images `fireflyiii/core` and `curlimages/curl` (cron job).
 - **Helm repository**: `https://firefly-iii.github.io/kubernetes`.
 
@@ -150,7 +128,7 @@ curl -sI https://firefly.nifeup.com/health
 ### Access
 
 - **URL:** `https://firefly.nifeup.com`
-- **Authentication:** Firefly's own accounts (email and password), stored in its database. They are not managed in the cluster or in this repository.
+- **Authentication:** email and password accounts created in Firefly. They are stored in the `firefly` database on our CNPG cluster, so they're managed from inside the app, not through Kubernetes secrets or this repository.
 
 ### Basic workflows
 
