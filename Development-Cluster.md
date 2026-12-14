@@ -30,7 +30,9 @@ If you wish to change the default development cluster configuration, you must co
 ### Network cluster topology 
 Vagrant requires that eth0 on the guest VM is configured for NAT for SSH (it uses SSH, for provisioning and ease of access to the VM itself).
 
-![network-dev-topology drawio](https://github.com/NIAEFEUP/niployments-revamp/assets/24589619/aabd0589-0142-49a2-bcf7-0ee452f0ef8e)
+<p align="center">
+  <img src="https://github.com/NIAEFEUP/niployments-revamp/assets/24589619/aabd0589-0142-49a2-bcf7-0ee452f0ef8e" alt="network-dev-topology drawio" />
+</p>
 
 Right now, the router runs on _Debian 10_, and the nodes run on _Ubuntu 22.04_ (but temporarily until we decide a suitable OS for the cluster) 
 
@@ -97,7 +99,7 @@ metadata:
   namespace: metallb-system" | \
 kubectl apply -f -
 ```
-And from here, you should be ready to go and install your services. You might find it interesting to add an Image Registry; check the [wiki page about that](./Automated-Image-Deployment).
+And from here, you should be ready to go and install your services. You might find it interesting to add an Image Registry; check the [[Harbor-and-Keel-CICD|wiki page about CI/CD with Harbor and Keel]].
 
 # Troubleshooting
 

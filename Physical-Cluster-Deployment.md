@@ -1,4 +1,6 @@
-### Controller commands
+# Physical Cluster Deployment
+
+## Controller commands
 
 Ensure that `helm`, `cilium-cli`, `avahi` and, `yq` is installed:
 ```sh
@@ -20,7 +22,7 @@ sudo ip a add 10.10.0.199/24 dev $TARGET_DEV || sudo ip r add 10.10.0.0/24 dev $
 
 ---
 
-# Kubernetes access
+## Kubernetes access
 
 You can run this command (inside the cluster network):
 ```sh

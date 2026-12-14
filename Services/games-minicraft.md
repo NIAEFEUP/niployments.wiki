@@ -2,151 +2,124 @@
 
 ## Description
 
-MiniCraft is a Minecraft server running on the niployments Kubernetes cluster, providing a multiplayer gaming experience for the NI community. It uses the PaperMC server software (a high-performance fork of Spigot) and is configured with whitelist-enabled access control.
+MiniCraft is a Minecraft server for the NI community. It runs the PaperMC server software on Kubernetes and uses a whitelist for access control.
+
+**Scope:** production (`minicraft` namespace), with the same Helm chart usable on a development cluster.
 
 ## Architecture and Software Structure
 
 ### How it works
 
-- Deployed via a Helm chart in the `minicraft` namespace
-- Runs a single Minecraft server pod (PaperMC version 26.1.2 for Minecraft 1.16.0)
-- Uses Longhorn storage for persistent world data (`longhorn-locality-no-backup` storage class)
-- Configured with:
-  - Server name: "minicraft"
-  - Game mode: survival
-  - Message of the day: "Bem-vindos ao miNIcraft!"
-  - Port: 30565
-  - Online mode: false (allows offline/cracked clients)
-  - Whitelist: enabled with a predefined list of players
-- Resource limits: 4Gi memory limit, 2Gi memory request
+- **Helm chart** `services/games/minicraft/helm/minecraft`, release `minecraft`, namespace `minicraft`.
+- **Deployment** `minicraft-server`: one replica using the `itzg/minecraft-server:latest` image with `TYPE=PAPER`, `VERSION=26.1.2`, survival mode, the MOTD "Bem-vindos ao miNIcraft!" and `ALLOW_FLIGHT=TRUE`.
+- **Plugin**: SkinsRestorer is downloaded at startup from the upstream release URL.
+- **Service** `minicraft-server`: ClusterIP on port `30565`, the server port inside the pod.
+- **Traefik** `IngressRouteTCP` `minicraft-irtcp`: listens on the `minecraft` entrypoint (TCP `25565`) and forwards to service port `30565`.
+- **Storage**: PVC `minicraft-data-pvc`, `6Gi`, `ReadWriteOnce`, StorageClass `longhorn-locality-no-backup`, mounted at `/data`.
+- **Whitelist**: enabled, with the player list in `values.yaml`.
+- **Probes**: readiness and liveness run `mc-monitor status` against `127.0.0.1:30565`.
+- **Resources**: `2Gi` memory request, `4Gi` memory limit.
 
 ### Dependencies
 
 #### Internal dependencies
 
-- **Longhorn Storage**: Provides persistent volume for Minecraft world data
-- **Helm**: Used for deployment and management
+- **Longhorn**: provides the world data volume.
+- **Traefik**: exposes the TCP `minecraft` entrypoint on port `25565`.
+- **Helm**: installs and upgrades the chart.
 
 #### External dependencies
 
--
+- **Public network access**: the cluster WAN address must accept TCP `25565`.
 
 ## Deployment
 
 ### Prerequisites
 
-- `kubectl` configured for target cluster
-- Helm installed
-- Longhorn installed and configured with `longhorn-locality-no-backup` storage class
-- Sufficient resources available (at least 2Gi RAM request, 4Gi limit)
+- `kubectl` configured for the target cluster.
+- Helm installed.
+- Longhorn installed with the `longhorn-locality-no-backup` StorageClass.
+- At least `2Gi` of memory available for the pod.
 
 ### Deploy in development
 
 ```bash
-# Run the deploy script
-./services/games/minicraft/deploy.sh
+cd services/games/minicraft
+./deploy.sh
 ```
 
 ### Deploy in production
 
+The same chart and script are used in production:
+
 ```bash
-# Run the deploy script
-./services/games/minicraft/deploy.sh
+cd services/games/minicraft
+./deploy.sh
 ```
+
+The script runs `helm upgrade --install` and creates the namespace if needed.
 
 ### Validate deployment
 
 ```bash
-# Check namespace
 kubectl get namespace minicraft
-
-# Check Helm release
 helm -n minicraft list
-
-# Check pods
-kubectl -n minicraft get pods
-kubectl -n minicraft describe pod <minecraft-pod-name>
-
-# Check logs
-kubectl -n minicraft logs <minecraft-pod-name>
-
-# Check services (to see how the server is exposed)
-kubectl -n minicraft get services
-
-# Check persistent volume claims
-kubectl -n minicraft get pvc
-
-# Check events for any scheduling issues
-kubectl -n minicraft get events
+kubectl -n minicraft get deployment,pods,service,pvc
+kubectl -n minicraft get ingressroutetcp
+kubectl -n minicraft logs deploy/minicraft-server --tail=100
 ```
 
 ## Usage
 
-- Connect to the Minecraft server using 193.136.38.172:25565
-- Since `onlineMode: false`, players can connect without Mojang authentication 
-- Whitelist is enabled, so only players in the whitelist can join:
-- Game mode: Survival
+- Connect to `193.136.38.172:25565` from a Minecraft client.
+- `onlineMode: false`, so clients without Mojang authentication can join.
+- The whitelist is enabled, so only listed players can join.
+- Game mode is survival.
 
 ## Operations
 
 ### Monitoring and logs
 
-- View server logs: `kubectl -n minicraft logs <minecraft-pod-name>`
-- Monitor pod status: `kubectl -n minicraft get pods -w`
-- Check restart counts and resource usage (CPU/Memory)
-- Monitor server performance via logs (TPS, player count, etc.)
-- Use K9s for easier monitori
+```bash
+kubectl -n minicraft logs deploy/minicraft-server --tail=100
+kubectl -n minicraft get pods -w
+```
+
+Check restart counts and resource usage for memory pressure, and watch the logs for TPS or player count issues. k9s works well for this.
 
 ### Whitelist management
 
-To add a player to the whitelist, first connect to the Raspberry Pi over Tailscale, then open a shell in the Minecraft pod and run the server console command.
+The live whitelist is set by the `WHITELIST` environment variable from `values.yaml`. To change it:
 
-- Using `kubectl`:
-  ```bash
-  # Connect to the Raspberry Pi over Tailscale first
-  kubectl -n minicraft exec -it <minecraft-pod-name> -- sh
-  rcon-cli
-  /whitelist add USER
-  ```
+1. Edit `whitelist` in `values.yaml`.
+2. Run `./deploy.sh` again.
 
-- Using `k9s`:
-  1. Open `k9s` and select the `minicraft` namespace.
-  2. Enter the Minecraft pod and open a shell.
-  3. Run `rcon-cli`.
-  4. In the Minecraft admin console, run `/whitelist add USER`.
+For a one-off addition without redeploying, open a shell in the pod and use the server console:
 
-After adding the user, verify that they appear in the whitelist.
+```bash
+kubectl -n minicraft exec -it deploy/minicraft-server -- rcon-cli
+/whitelist add USER
+```
+
+The chart also contains a `minecraft-whitelist` ConfigMap with a shorter player list, but the Deployment does not mount it. The `WHITELIST` value is the source of truth.
 
 ### Backups and recovery
 
-- **World data**: Persisted in a Longhorn volume (PVC) mounted at `/data` in the container
-- The volume uses the `longhorn-locality-no-backup` storage class witch dosn't have automatic backup enabled.
-- For production/manual backups:
-  >TODO: Add instructions for taking manual snapshots of the Longhorn volume or configuring automated backups
+- World data is stored in the `minicraft-data-pvc` Longhorn volume at `/data`.
+- The `longhorn-locality-no-backup` StorageClass does not take automatic backups.
+- For manual backups, follow [[Databases-and-Storage|Databases & Storage]].
 
 ### Common issues and troubleshooting
 
-- **Pod CrashLoopBackOff**: Check server logs with `kubectl logs`
-  - Common causes: insufficient memory, storage issues, plugin/world corruption
-- **Container killed due to OOMKilled**: Increase memory limits/resources in values.yaml
-- **Connection refused/timeouts**:
-  - Verify the server pod is running and ready
-  - Check the service definition and endpoints
-  - Verify network policies and firewalls allow traffic to port 30565
-  - Confirm the server is listening on the correct port (check logs)
-- **Whitelist issues**:
-  - Verify the whitelist is correctly formatted in values.yaml or in the server console.
+- **CrashLoopBackOff**: check the logs. Common causes are insufficient memory, storage problems, or a corrupted world.
+- **OOMKilled**: raise the memory limit in `values.yaml` and redeploy.
+- **Connection refused or timeouts**: confirm the pod is ready, the Service has endpoints, the `minecraft` entrypoint is exposed on `25565`, and the firewall allows TCP `25565`.
+- **Players cannot join**: confirm they are in the whitelist and that `enableWhitelist` is `true`.
 
 ## References
 
 - Code paths:
-  - `niployments/services/games/minicraft/deploy.sh`
-  - `niployments/services/games/minicraft/helm/minecraft/`
-- Related wiki pages:
-  - [[Services/Services-Index|Services Index]]
-  - > TODO Longhorn Page
-- Upstream documentation:
-  - PaperMC: <https://papermc.io/>
-  - Minecraft Server: <https://minecraft.net/en-us/download/server>
-  - Helm: <https://helm.sh/docs/>
-  - Longhorn: <https://longhorn.io/>
+  - `services/games/minicraft/deploy.sh`
+  - `services/games/minicraft/helm/minecraft/`
+- Related pages: [[Services/Services-Index|Services Index]], [[Databases-and-Storage|Databases & Storage]]
+- Upstream: [PaperMC](https://papermc.io/), [Minecraft server](https://minecraft.net/en-us/download/server), [Helm](https://helm.sh/docs/), [Longhorn](https://longhorn.io/)

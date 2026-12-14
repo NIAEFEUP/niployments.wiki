@@ -1,6 +1,17 @@
 # Secrets management
 
-# How to store secrets in the repo
+> [!IMPORTANT]
+> Vault and the Vault Secrets Operator are a **production-only** platform service. They are not part of the local development clusters (Kind or the Digital Twin) and they are **not deployed in production yet**. This page describes the design and the operating model that will be used when the service is rolled out. Until then, production secrets are handled with the repository convention described below.
+
+## Status
+
+| Item | State |
+|---|---|
+| Target environment | Production only |
+| Local development | Not supported |
+| Deployed in production | No, still planned |
+
+## How to store secrets in the repo
 
 For practical reasons, some secrets will not be stored inside the Vault. Those manifests that might be committed into this repository **must** have its content replaced with `<FILL-IN>`. You also have a simple script available (`check_secrets.sh`) that outputs every manifest file with at least one `<FILL-IN>` entry. You can use this script to check if you have correctly filled in all secrets for your purpose.  
 
@@ -21,27 +32,25 @@ Due to this reason, we decided to use the [Vault Operator](https://developer.has
 
 The other alternative would be to use a sidecar injector, but that was deemed as a more complicated process, since it is not something native to kubernetes like the operator pattern is as well as it required to make annotations to the `.yaml` files of the deployed services, increasing the complexity of deployments.
 
-## How to deploy vault and vault operator during development 
+## Planned deployment (production only)
 
-Before you deploy vault, you must have `trust-manager` deployed which can be done with:
+Vault is not deployed yet. The steps below are the intended rollout once the production service is approved. They do not apply to local development, and there is no supported development deployment of Vault.
+
+Before Vault can be deployed, `trust-manager` must be running in the target cluster:
 
 ```bash
 # from the niployments repo folder
 ./services/trust-manager/deploy.sh
 ```
 
-
 > [!CAUTION]
-> In order to actually deploy the vault pod in your local cluster [you need to have metal-lb installed](https://github.com/NIAEFEUP/niployments/wiki/Development-Cluster#install-metallb).
+> Do not run the Vault development script on a local Kind cluster. Vault is scoped to production only.
 
+When the production rollout happens, Vault and the Vault Secrets Operator will be installed from the manifests in `services/vault`, with real initialization and unsealing performed by the operators on the production cluster.
 
-Now with vault, there is a script called `setup-vault-dev.sh` contained in the `services/vault` folder that you can run in order to deploy vault and vault operator in deploy mode.
+## How a pod has access to the secrets
 
-```bash
-./services/vault/deploy-vault-dev.sh
-```
-
-## How can a pod have access to the secrets
+These are the steps a future deployment will follow. They are documented now so the rollout is predictable, but they only apply once Vault exists in production.
 
 The steps to make a pod have access to the secrets can either be done with the `Vault UI` or via the issuing of commands in the terminal. The examples in this document will mainly show examples of the `CLI` commands as the using of the user interface is fairly intuitive due to the great job made by the `Vault`.
 
@@ -62,12 +71,9 @@ Some ways include:
 
 ### 0. Accessing the UI
 
-When running in development mode (with `services/vault/vault-dev-values.yaml`), in order to be able to access the UI, you will be prompted by a login page where you have to input a token.
+In production the Vault UI prompts for a login. Access is granted with a configured auth method such as userpass, or with the root token during the initial bootstrap only.
 
 ![image](https://github.com/NIAEFEUP/niployments/assets/59887569/b99f2ef4-2b7f-4bed-a95f-25490ce1908d)
-
-
-In this case, because the value specified on the yaml is the root token, you just have to write 'root` as the token.
 
 ### 1. Enable kubernetes authentication for the vault pod
 
@@ -131,7 +137,7 @@ So, for example, you could have a secret named `postgres-db`, which would like t
 }
 ```
 
-## 3. Writing to the secrets engine
+### 3. Writing to the secrets engine
 
 ```bash
 vault kv put kvv2/webapp/config username="static-user" password="static-password"
@@ -139,7 +145,7 @@ vault kv put kvv2/webapp/config username="static-user" password="static-password
 
 The `webapp/config` part is just the folder the secret will be put on inside the secrets engine.
 
-## 4. Create a policy for the secrets
+### 4. Create a policy for the secrets
 
 **Generic example**
 
@@ -161,7 +167,7 @@ path "kv2/* {
 EOF
 ```
 
-## 5. Create a role for the policy
+### 5. Create a role for the policy
 
 This will be responsbile to allow pods with this role to be able to access the path of the secrets.
 
@@ -176,7 +182,7 @@ vault write <auth-endpoint>/role/<name_of_role> \
 
 In this case, the `auth-endpoint` would be `demo-auth-mount` as defined on [step 1](#1-enable-kubernetes-authentication-for-the-vault-pod).
 
-## 6. Allowing the secret to access vault
+### 6. Allowing the secret to access vault
 
 We need to setup an authentication method in the secret in order to specify
 its role so that the vault pod can check if that role has access to a specific path where secrets could be stored.
@@ -236,7 +242,7 @@ The `vaultAuthRef` is the name specified on the metadata of the yaml of the auth
 
 It is worth it to point out that the secret needs to be inside the same namespace that was specified on the secret authentication yaml.
 
-## 7. Adding the reference to the secrets to the deployment yaml
+### 7. Adding the reference to the secrets to the deployment yaml
 
 You can find a full example of a `YAML` deployment with vault, you can find it [here](https://github.com/hashicorp-education/learn-vault-secrets-operator/blob/main/dynamic-secrets/app-deployment.yaml).
 
@@ -280,7 +286,7 @@ secretKeyRef:
 
 It reiterates with was said before that **vault secrets are dictionaries**, and because of that, we tell the name of the secret and then the key that we want to fetch from the dictionary.
 
-## How to deploy it in production and more deep information how Vault works
+## How Vault works in production (sealing and unsealing)
 
 As expected, the data inside Vault is encrypted and as all encryption methods, it requires encryption and decryption keys.
 

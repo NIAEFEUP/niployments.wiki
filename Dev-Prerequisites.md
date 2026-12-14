@@ -1,8 +1,8 @@
-# Quick Setup
+# Dev Prerequisites & Tools
 
 ## Table of Contents
 
-- [Quick Setup](#quick-setup)
+- [Dev Prerequisites & Tools](#dev-prerequisites--tools)
   - [Table of Contents](#table-of-contents)
   - [Pre-requisites](#pre-requisites)
     - [Vagrant](#vagrant)

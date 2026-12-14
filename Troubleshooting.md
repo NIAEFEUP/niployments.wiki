@@ -1,4 +1,10 @@
-# How can I migrate a PVC into another PVC?
+# Troubleshooting & PVC Recovery
+
+Operational runbooks for recovering persistent volumes and escalating when a cluster issue is not covered by the guides below.
+
+Past outages are documented in [[Incidents/Incidents-Index|Incident Reports]].
+
+## How can I migrate a PVC into another PVC?
 
 Firstly, you'll need to create the new PVC **with a different name** than the old one (you can rename it later by doing some shenanigans, or by using some kubectl plugins), then you can run this job:
 
@@ -37,7 +43,7 @@ spec:
 ```
 After running the job should auto-delete itself, after some time, and you might now delete the old PVC (please do this when all things are working again, to avoid accidental data loss).
 
-# I've accidentally deleted a PVC, how can I restore it?
+## I've accidentally deleted a PVC, how can I restore it?
 
 At this point, you have two options:
 
@@ -97,7 +103,7 @@ By finding the PV's name, you can restore the PV by finding the name, like done 
 This will probably cover 100% of cases and should avoid total data loss like the _incident of 23_ @ SINF23.
 
 
-# If nothing else works, and you are stuck
+## If nothing else works, and you are stuck
 
 This was done by the power of friendship, which you should also try to use but if to no avail, try to contact the founders of NIployments, they should help you (hopefully), you can find their contact info in NIAEFEUP's drive:
 

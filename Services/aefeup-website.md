@@ -2,102 +2,103 @@
 
 ## Description
 
-The AEFEUP website is the official public-facing website for the Associação dos Estudantes da Faculdade de Engenharia da Universidade do Porto (AEFEUP). It serves as an informational portal for students, faculty, and visitors to access information about the student association's activities, events, and resources.
+The AEFEUP website is the public website of the Associação dos Estudantes da Faculdade de Engenharia da Universidade do Porto. It is a stateless web frontend served on `aefeup.pt` and `www.aefeup.pt`.
+
+**Scope:** production (`website-ae` namespace), with the same manifests usable on a development cluster.
 
 ## Architecture and Software Structure
 
 ### How it works
 
-- Deployed as a Kubernetes Deployment in the `website-ae` namespace
-- Uses cert-manager for automatic TLS certificate provisioning
-- Exposed via Traefik IngressRoute for HTTP access
+- **Deployment** `website-ae`: one replica, no persistent storage.
+- **Image** `registry.niaefeup.pt/niaefeup/website-ae:main`, pulled with the `harbor-pull-secret`. The container listens on port `3000`.
+- **Service** `website-ae-service`: ClusterIP, port `80` to target port `3000`.
+- **IngressRoute** `website-ae-https`: Traefik `websecure` entrypoint, matching `aefeup.pt` and `www.aefeup.pt`, TLS secret `website-ae-cert`.
+- **Certificate** `website-ae-cert`: issued by the `letsencrypt-aefeup` ClusterIssuer (Let's Encrypt, DNS01 via Cloudflare).
+- **Keel annotations** `keel.sh/policy: force` and `keel.sh/match-tag: true`: new `main` images roll out automatically.
+- **Limits** `256Mi` memory and `500m` CPU.
 
 ### Dependencies
 
 #### Internal dependencies
 
-- **cert-manager**: Provides TLS certificates for HTTPS endpoints
-- **Traefik**: Ingress controller for external access
+- **Traefik**: terminates TLS and routes both hostnames to `website-ae-service`.
+- **cert-manager**: issues the `letsencrypt-aefeup` certificate and stores it in `website-ae-cert`.
+- **Harbor**: hosts the `website-ae` image and requires `harbor-pull-secret` in the namespace.
+- **Keel**: watches the Harbor tag and restarts the Deployment when `main` changes.
+- **ClusterSecret**: distributes `harbor-pull-secret` from `image-registry` to `website-ae`.
 
 #### External dependencies
 
--  
+- **DNS**: `aefeup.pt` and `www.aefeup.pt` must resolve to the cluster ingress.
+- **Let's Encrypt and Cloudflare**: ACME DNS01 challenge for the certificate.
+- **Harbor registry**: `registry.niaefeup.pt` must be reachable from the nodes.
 
 ## Deployment
 
 ### Prerequisites
 
-- `kubectl` configured for target cluster
-- cert-manager installed and operational in cluster
-- Traefik installed and configured as ingress controller
+- `kubectl` configured for the target cluster.
+- Traefik, cert-manager and the `letsencrypt-aefeup` ClusterIssuer installed.
+- `harbor-pull-secret` present in `website-ae`.
+- DNS records for `aefeup.pt` and `www.aefeup.pt` pointing at the cluster.
 
 ### Deploy in development
 
+There is no deploy script. Apply the manifests in order:
+
 ```bash
-# Apply namespace
+cd services/aefeup/website
 kubectl apply -f 00-namespace.yaml
-
-# Apply deployment
 kubectl apply -f 01-deployment.yaml
-
-# Apply certificates
 kubectl apply -f 02-certificates.yaml
-
-# Apply ingress routes
 kubectl apply -f 03-ingress-routes.yaml
 ```
 
 ### Deploy in production
 
-Same as development - uses identical manifests.
+The same manifests are used in production:
+
+```bash
+kubectl apply -f services/aefeup/website/
+```
 
 ### Validate deployment
 
 ```bash
-# Check namespace
-kubectl get namespace website-ae
-
-# Check deployment
-kubectl -n website-ae get deployments
-kubectl -n website-ae describe deployments
-
-# Check pods
-kubectl -n website-ae get pods
-kubectl -n website-ae logs <pod-name>
-
-# Check services
-kubectl -n website-ae get services
-
-# Check ingress routes
-kubectl -n website-ae get ingressroutes
-
-# Check certificates
-kubectl -n website-ae get certificates
-kubectl -n website-ae describe certificates
+kubectl -n website-ae get deployment,pods,service
+kubectl -n website-ae get ingressroute,certificate
+kubectl -n website-ae describe certificate website-ae-cert
+curl -sI https://aefeup.pt/
 ```
 
 ## Usage
 
-- Access via configured domain (<www.aefeup.pt>) with HTTPS
-- No authentication needed
+- Public access at `https://aefeup.pt` and `https://www.aefeup.pt`.
+- No authentication.
+- To publish a change, push a new image tagged `main` to Harbor. Keel performs the rollout.
 
 ## Operations
 
 ### Monitoring and logs
 
-- View application logs: `kubectl -n website-ae logs <pod-name>`
-- Monitor pod status: `kubectl -n website-ae get pods -w`
-- Can all be done using K9s for easier monitoring
+```bash
+kubectl -n website-ae logs deploy/website-ae --tail=100
+kubectl -n website-ae get pods -w
+```
 
 ### Backups and recovery
 
-- Recovery involves reapplying manifests if cluster state is lost
+The service is stateless and has no PVC. Recovery only requires reapplying the manifests. Content and application data live outside this Deployment.
 
 ### Common issues and troubleshooting
 
-> Note: add more specific troubleshooting steps as you encounter issues in production
+- **Certificate not ready**: check `kubectl -n website-ae describe certificate website-ae-cert` and confirm the DNS01 challenge reached Cloudflare.
+- **`ImagePullBackOff`**: confirm `harbor-pull-secret` exists in `website-ae` and that Harbor is reachable.
+- **502 or 404 from Traefik**: confirm the Service has ready endpoints and the IngressRoute targets port `80`.
+- **Old version still serving**: check the Keel annotations and whether the `main` tag was pushed.
 
 ## References
 
-- Code paths: `niployments/services/aefeup/website/`
-- Related wiki pages: [[Services/Services-Index|Services Index]], [[Automated-Service-Deployment]] (for cert-manager and Traefik details)
+- Code path: `services/aefeup/website/`
+- Related pages: [[Services/Services-Index|Services Index]], [[Harbor-and-Keel-CICD|Harbor & Keel CI/CD]], [[Networking-and-Routers|Networking & Routers]]

@@ -1,5 +1,10 @@
+# Networking & Routers
+
 ## Network Architecture
-<img src="https://github.com/NIAEFEUP/niployments-revamp/assets/24589619/4c8b4668-5aad-44b0-898f-fde56c12572d" height="300">
+
+<p align="center">
+  <img src="https://github.com/NIAEFEUP/niployments-revamp/assets/24589619/4c8b4668-5aad-44b0-898f-fde56c12572d" height="300" alt="Network architecture" />
+</p>
 
 ## VRRP - Virtual Router Redundancy Protocol
 
