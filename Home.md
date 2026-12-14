@@ -1,4 +1,4 @@
-# NIAEFEUP Infrastructure Wiki (`niployments`)
+# NIFEUP Infrastructure Wiki (`niployments`)
 
 Welcome to the **niployments** wiki - documentation for NIAEFEUP's Kubernetes infrastructure, development environments, platform operations, and hosted services.
 
