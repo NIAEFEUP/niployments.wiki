@@ -100,7 +100,7 @@ kubectl -n teup-website logs deploy/teup-website -c teup-website-frontend --tail
 
 ### Backups and recovery
 
-The image PVC uses `longhorn-locality-no-backup-retain`, so it has no automatic backup. Follow the Longhorn backup guidance in [[Databases-and-Storage|Databases & Storage]] for manual backups.
+The image PVC uses `longhorn-locality-no-backup-retain`, so it has no automatic backup. Follow the Longhorn backup guidance in [Databases & Storage](Databases-and-Storage) for manual backups.
 
 ### Common issues and troubleshooting
 
@@ -113,4 +113,4 @@ The image PVC uses `longhorn-locality-no-backup-retain`, so it has no automatic 
 ## References
 
 - Code path: `services/teup/website/`
-- Related pages: [[Services/Services-Index|Services Index]], [[Databases-and-Storage|Databases & Storage]], [[Harbor-and-Keel-CICD|Harbor & Keel CI/CD]]
+- Related pages: [Services Index](Services-Index), [Databases & Storage](Databases-and-Storage), [Harbor & Keel CI/CD](Harbor-and-Keel-CICD)

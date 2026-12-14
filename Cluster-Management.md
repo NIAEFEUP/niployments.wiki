@@ -3,7 +3,7 @@
 Day-to-day operations for the production RKE2 cluster (`niployments`).
 
 > [!NOTE]
-> Looking to create a new database? See [[Databases-and-Storage|Databases & Storage]].
+> Looking to create a new database? See [Databases & Storage](Databases-and-Storage).
 
 ---
 

@@ -107,5 +107,5 @@ The ClickHouse PVC uses `longhorn-locality-no-backup-retain`, so it is not backe
 ## References
 
 - Code path: `services/ni/plausible/`
-- Related pages: [[Services/Services-Index|Services Index]], [[Databases-and-Storage|Databases & Storage]]
+- Related pages: [Services Index](Services-Index), [Databases & Storage](Databases-and-Storage)
 - Upstream: [Plausible Community Edition](https://github.com/plausible/community-edition), [ClickHouse](https://clickhouse.com/docs)

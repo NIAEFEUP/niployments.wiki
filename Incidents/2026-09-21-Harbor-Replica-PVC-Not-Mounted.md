@@ -58,7 +58,7 @@ The same operation can be done in k9s: open `:deployments`, select `harbor-regis
 
 ## Related pages
 
-- [[Harbor-and-Keel-CICD|Harbor & Keel CI/CD]]
-- [[Databases-and-Storage|Databases & Storage]]
-- [[Troubleshooting|Troubleshooting & PVC Recovery]]
-- [[Incidents/Incidents-Index|Incident Reports]]
+- [Harbor & Keel CI/CD](Harbor-and-Keel-CICD)
+- [Databases & Storage](Databases-and-Storage)
+- [Troubleshooting & PVC Recovery](Troubleshooting)
+- [Incident Reports](Incidents-Index)

@@ -107,7 +107,7 @@ The chart also contains a `minecraft-whitelist` ConfigMap with a shorter player 
 
 - World data is stored in the `minicraft-data-pvc` Longhorn volume at `/data`.
 - The `longhorn-locality-no-backup` StorageClass does not take automatic backups.
-- For manual backups, follow [[Databases-and-Storage|Databases & Storage]].
+- For manual backups, follow [Databases & Storage](Databases-and-Storage).
 
 ### Common issues and troubleshooting
 
@@ -121,5 +121,5 @@ The chart also contains a `minecraft-whitelist` ConfigMap with a shorter player 
 - Code paths:
   - `services/games/minicraft/deploy.sh`
   - `services/games/minicraft/helm/minecraft/`
-- Related pages: [[Services/Services-Index|Services Index]], [[Databases-and-Storage|Databases & Storage]]
+- Related pages: [Services Index](Services-Index), [Databases & Storage](Databases-and-Storage)
 - Upstream: [PaperMC](https://papermc.io/), [Minecraft server](https://minecraft.net/en-us/download/server), [Helm](https://helm.sh/docs/), [Longhorn](https://longhorn.io/)

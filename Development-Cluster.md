@@ -99,7 +99,7 @@ metadata:
   namespace: metallb-system" | \
 kubectl apply -f -
 ```
-And from here, you should be ready to go and install your services. You might find it interesting to add an Image Registry; check the [[Harbor-and-Keel-CICD|wiki page about CI/CD with Harbor and Keel]].
+And from here, you should be ready to go and install your services. You might find it interesting to add an Image Registry; check the [wiki page about CI/CD with Harbor and Keel](Harbor-and-Keel-CICD).
 
 # Troubleshooting
 

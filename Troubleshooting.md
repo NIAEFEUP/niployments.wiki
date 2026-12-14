@@ -2,7 +2,7 @@
 
 Operational runbooks for recovering persistent volumes and escalating when a cluster issue is not covered by the guides below.
 
-Past outages are documented in [[Incidents/Incidents-Index|Incident Reports]].
+Past outages are documented in [Incident Reports](Incidents-Index).
 
 ## How can I migrate a PVC into another PVC?
 

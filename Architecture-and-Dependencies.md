@@ -141,7 +141,7 @@ Understanding dependencies is critical for evaluating outages and maintenance wi
 
 ## 3. Related Documentation
 
-- [[Harbor-and-Keel-CICD|CI/CD (Harbor & Keel)]]: How Keel and Harbor manage image lifecycles.
-- [[Databases-and-Storage|Databases & Storage]]: PostgreSQL (CNPG), MongoDB, Longhorn configuration, and creating new databases.
-- [[Dev-Prerequisites|Dev Prerequisites & Tools]] & [[Development-Cluster|Development Clusters]]: Local environment prerequisites and development cluster guide.
-- [[Services/Services-Index|Services Index]]: Per-service runbooks and operational checklists.
+- [CI/CD (Harbor & Keel)](Harbor-and-Keel-CICD): How Keel and Harbor manage image lifecycles.
+- [Databases & Storage](Databases-and-Storage): PostgreSQL (CNPG), MongoDB, Longhorn configuration, and creating new databases.
+- [Dev Prerequisites & Tools](Dev-Prerequisites) & [Development Clusters](Development-Cluster): Local environment prerequisites and development cluster guide.
+- [Services Index](Services-Index): Per-service runbooks and operational checklists.

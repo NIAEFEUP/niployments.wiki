@@ -187,7 +187,7 @@ kubectl get jobs -n firefly          # cron job runs
 
 ### Backups
 
-- **Database:** covered by the CloudNativePG backups (see [[Databases-and-Storage|Databases and Storage]]).
+- **Database:** covered by the CloudNativePG backups (see [Databases and Storage](Databases-and-Storage)).
 - **Attachments:** the `longhorn-locality-retain` volume is backed up by the Longhorn `cf-backup` recurring job, and its `Retain` policy keeps the data if the PVC is deleted.
 
 ### Common issues and troubleshooting
@@ -212,10 +212,10 @@ kubectl get jobs -n firefly          # cron job runs
 
 **Related wiki pages**
 
-- [[Services/Services-Index|Services Index]]
-- [[Databases-and-Storage|Databases and Storage]]
-- [[Secrets-Management|Secrets Management]]
-- [[Development-Cluster|Development Cluster]]
+- [Services Index](Services-Index)
+- [Databases and Storage](Databases-and-Storage)
+- [Secrets Management](Secrets-Management)
+- [Development Cluster](Development-Cluster)
 
 **Upstream**
 

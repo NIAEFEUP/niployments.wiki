@@ -113,4 +113,4 @@ Application data lives in PostgreSQL. The Deployments themselves are stateless, 
 - Code paths:
   - `services/ni/inicio/`
   - `services/ni/inicio/staging/`
-- Related pages: [[Services/Services-Index|Services Index]], [[Databases-and-Storage|Databases & Storage]], [[Harbor-and-Keel-CICD|Harbor & Keel CI/CD]]
+- Related pages: [Services Index](Services-Index), [Databases & Storage](Databases-and-Storage), [Harbor & Keel CI/CD](Harbor-and-Keel-CICD)

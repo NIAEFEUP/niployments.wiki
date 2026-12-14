@@ -62,7 +62,7 @@ sudo systemctl restart --no-block rke2-agent
 
 ## Related pages
 
-- [[Cluster-Management|Cluster Management]]
-- [[Automated-OS-Install|Automated OS Install]]
-- [[Troubleshooting|Troubleshooting & PVC Recovery]]
-- [[Incidents/Incidents-Index|Incident Reports]]
+- [Cluster Management](Cluster-Management)
+- [Automated OS Install](Automated-OS-Install)
+- [Troubleshooting & PVC Recovery](Troubleshooting)
+- [Incident Reports](Incidents-Index)

@@ -58,7 +58,7 @@ The same action can be done in k9s by highlighting the pod and pressing `Ctrl-D`
 
 ## Related pages
 
-- [[Databases-and-Storage|Databases & Storage]]
-- [[Cluster-Management|Cluster Management]]
-- [[Troubleshooting|Troubleshooting & PVC Recovery]]
-- [[Incidents/Incidents-Index|Incident Reports]]
+- [Databases & Storage](Databases-and-Storage)
+- [Cluster Management](Cluster-Management)
+- [Troubleshooting & PVC Recovery](Troubleshooting)
+- [Incident Reports](Incidents-Index)

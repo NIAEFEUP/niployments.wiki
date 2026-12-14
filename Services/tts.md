@@ -112,7 +112,7 @@ kubectl -n tts get jobs,cronjobs
 
 ### Backups and recovery
 
-Schedule data lives in PostgreSQL, so recovery follows [[Databases-and-Storage|Databases & Storage]]. The app Deployments are stateless and can be reapplied from the manifests.
+Schedule data lives in PostgreSQL, so recovery follows [Databases & Storage](Databases-and-Storage). The app Deployments are stateless and can be reapplied from the manifests.
 
 ### Common issues and troubleshooting
 
@@ -129,4 +129,4 @@ Schedule data lives in PostgreSQL, so recovery follows [[Databases-and-Storage|D
   - `services/ni/tts/staging/`
   - `services/ni/tts/beta/`
   - `services/ni/scrapper/`
-- Related pages: [[Services/Services-Index|Services Index]], [[Databases-and-Storage|Databases & Storage]], [[Harbor-and-Keel-CICD|Harbor & Keel CI/CD]]
+- Related pages: [Services Index](Services-Index), [Databases & Storage](Databases-and-Storage), [Harbor & Keel CI/CD](Harbor-and-Keel-CICD)

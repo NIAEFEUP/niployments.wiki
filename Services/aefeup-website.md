@@ -101,4 +101,4 @@ The service is stateless and has no PVC. Recovery only requires reapplying the m
 ## References
 
 - Code path: `services/aefeup/website/`
-- Related pages: [[Services/Services-Index|Services Index]], [[Harbor-and-Keel-CICD|Harbor & Keel CI/CD]], [[Networking-and-Routers|Networking & Routers]]
+- Related pages: [Services Index](Services-Index), [Harbor & Keel CI/CD](Harbor-and-Keel-CICD), [Networking & Routers](Networking-and-Routers)
